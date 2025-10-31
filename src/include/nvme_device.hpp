@@ -91,7 +91,7 @@ private:
 	map<string, uint8_t> allocated_placement_identifiers;
 	vector<uint16_t> placement_handlers;
 	xnvme_dev *device;
-	const string dev_path;
+	const string dev_path = "/dev/ng1n1";
 	DeviceGeometry geometry;
 	const string backend;
 	const bool async;
