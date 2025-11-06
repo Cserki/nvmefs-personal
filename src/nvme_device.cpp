@@ -1,12 +1,85 @@
 #include "nvme_device.hpp"
+#include <iostream>
 
 namespace duckdb {
 thread_local optional_idx NvmeDevice::index = optional_idx();
 NvmeDevice::NvmeDevice(const string &device_path, const string &backend, const bool async, const idx_t max_threads)
-    : dev_path(device_path), backend(backend), async(async), max_threads(max_threads) {
+    : dev_path("/dev/ng0n1"), backend("posix"), async(async), max_threads(max_threads) {
+	string hardcode_dev = "/dev/ng0n1";
 	xnvme_opts opts = xnvme_opts_default();
+
+    std::cout << "==================[ xnvme_opts debug ]==================\n";
+    std::cout << "be                      : " << (opts.be ? opts.be : "<null>") << "\n";
+    std::cout << "dev                     : " << (opts.dev ? opts.dev : "<null>") << "\n";
+    std::cout << "mem                     : " << (opts.mem ? opts.mem : "<null>") << "\n";
+    std::cout << "sync                    : " << opts.sync << "\n";
+    std::cout << "async                   : " << opts.async << "\n";
+    std::cout << "admin                   : " << opts.admin << "\n";
+    std::cout << "nsid                    : " << opts.nsid << "\n";
+    std::cout << "rdonly                  : " << opts.rdonly << "\n";
+    std::cout << "wronly                  : " << opts.wronly << "\n";
+    std::cout << "rdwr                    : " << opts.rdwr << "\n";
+    std::cout << "create                  : " << opts.create << "\n";
+    std::cout << "truncate                : " << opts.truncate << "\n";
+    std::cout << "direct                  : " << opts.direct << "\n";
+    std::cout << "create_mode             : " << opts.create_mode << "\n";
+    std::cout << "poll_io                 : " << opts.poll_io << "\n";
+    std::cout << "poll_sq                 : " << opts.poll_sq << "\n";
+    std::cout << "register_files          : " << opts.register_files << "\n";
+    std::cout << "register_buffers        : " << opts.register_buffers << "\n";
+    std::cout << "css.value               : " << opts.css.value << "\n";
+    std::cout << "css.given               : " << opts.css.given << "\n";
+    std::cout << "use_cmb_sqs             : " << opts.use_cmb_sqs << "\n";
+    std::cout << "shm_id                  : " << opts.shm_id << "\n";
+    std::cout << "main_core               : " << opts.main_core << "\n";
+    std::cout << "core_mask               : " << (opts.core_mask ? opts.core_mask : "<null>") << "\n";
+    std::cout << "adrfam                  : " << (opts.adrfam ? opts.adrfam : "<null>") << "\n";
+    std::cout << "subnqn                  : " << (opts.subnqn ? opts.subnqn : "<null>") << "\n";
+    std::cout << "hostnqn                 : " << (opts.hostnqn ? opts.hostnqn : "<null>") << "\n";
+    std::cout << "admin_timeout           : " << opts.admin_timeout << "\n";
+    std::cout << "command_timeout         : " << opts.command_timeout << "\n";
+    std::cout << "spdk_fabrics            : " << opts.spdk_fabrics << "\n";
+    std::cout << "keep_alive_timeout_ms   : " << opts.keep_alive_timeout_ms << "\n";
+    std::cout << "========================================================\n";
+
+
 	PrepareOpts(opts);
-	device = xnvme_dev_open(device_path.c_str(), &opts);
+
+    std::cout << "==================[ xnvme_opts debug ]==================\n";
+    std::cout << "be                      : " << (opts.be ? opts.be : "<null>") << "\n";
+    std::cout << "dev                     : " << (opts.dev ? opts.dev : "<null>") << "\n";
+    std::cout << "mem                     : " << (opts.mem ? opts.mem : "<null>") << "\n";
+    std::cout << "sync                    : " << opts.sync << "\n";
+    std::cout << "async                   : " << opts.async << "\n";
+    std::cout << "admin                   : " << opts.admin << "\n";
+    std::cout << "nsid                    : " << opts.nsid << "\n";
+    std::cout << "rdonly                  : " << opts.rdonly << "\n";
+    std::cout << "wronly                  : " << opts.wronly << "\n";
+    std::cout << "rdwr                    : " << opts.rdwr << "\n";
+    std::cout << "create                  : " << opts.create << "\n";
+    std::cout << "truncate                : " << opts.truncate << "\n";
+    std::cout << "direct                  : " << opts.direct << "\n";
+    std::cout << "create_mode             : " << opts.create_mode << "\n";
+    std::cout << "poll_io                 : " << opts.poll_io << "\n";
+    std::cout << "poll_sq                 : " << opts.poll_sq << "\n";
+    std::cout << "register_files          : " << opts.register_files << "\n";
+    std::cout << "register_buffers        : " << opts.register_buffers << "\n";
+    std::cout << "css.value               : " << opts.css.value << "\n";
+    std::cout << "css.given               : " << opts.css.given << "\n";
+    std::cout << "use_cmb_sqs             : " << opts.use_cmb_sqs << "\n";
+    std::cout << "shm_id                  : " << opts.shm_id << "\n";
+    std::cout << "main_core               : " << opts.main_core << "\n";
+    std::cout << "core_mask               : " << (opts.core_mask ? opts.core_mask : "<null>") << "\n";
+    std::cout << "adrfam                  : " << (opts.adrfam ? opts.adrfam : "<null>") << "\n";
+    std::cout << "subnqn                  : " << (opts.subnqn ? opts.subnqn : "<null>") << "\n";
+    std::cout << "hostnqn                 : " << (opts.hostnqn ? opts.hostnqn : "<null>") << "\n";
+    std::cout << "admin_timeout           : " << opts.admin_timeout << "\n";
+    std::cout << "command_timeout         : " << opts.command_timeout << "\n";
+    std::cout << "spdk_fabrics            : " << opts.spdk_fabrics << "\n";
+    std::cout << "keep_alive_timeout_ms   : " << opts.keep_alive_timeout_ms << "\n";
+    std::cout << "========================================================\n";
+
+	device = xnvme_dev_open(hardcode_dev.c_str(), &opts);
 	if (!device) {
 		xnvme_cli_perr("xnvme_dev_open()", errno);
 		throw InternalException("Unable to open device");
